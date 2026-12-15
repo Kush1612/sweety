@@ -187,7 +187,8 @@ function readingId(value) {
 function handleReadingConflict(error, slot) {
   if (error.code === '23505' && error.constraint === 'readings_user_date_slot_key') {
     const { label } = SLOTS.find(({ id }) => id === slot);
-    throw new HttpError(409, `You already have an ${label} reading for this date. Each day has four slots.`);
+    const article = slot === 1 ? 'a' : 'an';
+    throw new HttpError(409, `You already have ${article} ${label} reading for this date. You can add only 4 readings per day.`);
   }
   throw error;
 }
