@@ -59,6 +59,7 @@ Reading writes accept `date` as `YYYY-MM-DD`, `slot` as an integer from 1 to 4, 
 
 ## Screenshots
 
+- [Sign-in screen](docs/screenshots/sign-in.png)
 - [Daily overview](docs/screenshots/daily-overview.png)
 - [Previous-month report](docs/screenshots/previous-month.png)
 - [Validation in the reading form](docs/screenshots/reading-validation.png)

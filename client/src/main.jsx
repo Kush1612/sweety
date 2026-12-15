@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { Brand } from './Brand.jsx';
 import { Dashboard } from './Dashboard.jsx';
 import { api } from './api.js';
+import '@fontsource-variable/manrope';
+import '@fontsource/instrument-serif/latin-400.css';
 import './style.css';
 
 function Auth({ onLogin }) {
@@ -34,21 +36,24 @@ function Auth({ onLogin }) {
   }
 
   return <main className="auth-layout">
-    <div className="auth-card">
-      <Brand />
-      <h1>{register ? 'Create your account' : 'Welcome to Sweety'}</h1>
-      <p className="muted">{register ? 'Start your personal blood glucose journal.' : 'Log in to your personal blood glucose journal.'}</p>
-      {notice && <p className="notice" role="status">{notice}</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      <form onSubmit={submit} key={register}>
-        {register && <label>Name<input name="name" autoComplete="name" required maxLength={80} /></label>}
-        <label>Email<input name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-        <label>Password<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={register ? 8 : undefined} /></label>
-        <button className="primary" disabled={busy}>{register ? 'Sign up' : 'Log in'}</button>
-      </form>
-      <p className="auth-switch">{register ? 'Already have an account?' : 'New to Sweety?'}{' '}
-        <button className="link" disabled={busy} onClick={() => { setRegister(!register); setError(''); setNotice(''); }}>{register ? 'Log in' : 'Sign up'}</button>
-      </p>
+    <div className="auth-screen">
+      <div className="auth-art" aria-hidden="true" />
+      <div className="auth-card">
+        <Brand />
+        <h1>{register ? 'Create your account' : 'Welcome to Sweety'}</h1>
+        <p className="muted">{register ? 'Start your personal blood glucose journal.' : 'Log in to your personal blood glucose journal.'}</p>
+        {notice && <p className="notice" role="status">{notice}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        <form onSubmit={submit} key={register}>
+          {register && <label>Name<input name="name" autoComplete="name" required maxLength={80} /></label>}
+          <label>Email<input name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+          <label>Password<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={register ? 8 : undefined} /></label>
+          <button className="primary" disabled={busy}>{register ? 'Sign up' : 'Log in'}</button>
+        </form>
+        <p className="auth-switch">{register ? 'Already have an account?' : 'New to Sweety?'}{' '}
+          <button className="link" disabled={busy} onClick={() => { setRegister(!register); setError(''); setNotice(''); }}>{register ? 'Log in' : 'Sign up'}</button>
+        </p>
+      </div>
     </div>
   </main>;
 }

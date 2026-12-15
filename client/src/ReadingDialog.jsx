@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { Droplet, Trash2, X } from 'lucide-react';
 import { SLOTS } from '../../shared/glucose.js';
 import { api } from './api.js';
 
@@ -44,6 +44,7 @@ export function ReadingDialog({ entry, date, slot, today, onClose, onSaved, onEx
     if (!busy) onClose();
   }}>
     <div className="dialog-heading">
+      <span className="dialog-symbol" aria-hidden="true">{mode === 'delete' ? <Trash2 size={22} /> : <Droplet size={22} />}</span>
       <h2 id="reading-title">{mode === 'delete' ? 'Delete reading?' : entry ? 'Edit reading' : 'Add reading'}</h2>
       <button type="button" className="icon-button" aria-label="Close" disabled={busy} onClick={onClose}><X size={20} /></button>
     </div>

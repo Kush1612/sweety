@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Activity, ArrowDown, ArrowUp, CalendarDays, ChevronLeft, ChevronRight, ClipboardList,
-  Clock3, Droplet, LayoutDashboard, LogOut, Pencil, Plus, Sunrise, Sunset, Sun, Utensils,
+  Clock3, Droplets, LayoutDashboard, LogOut, Pencil, Plus, Sunrise, Sunset, Sun, Utensils,
 } from 'lucide-react';
 import { SLOTS, todayInZone } from '../../shared/glucose.js';
 import { api } from './api.js';
@@ -15,7 +15,7 @@ const METRICS = [
   { key: 'average', label: 'Average', Icon: Activity, color: 'green' },
   { key: 'highest', label: 'Highest', Icon: ArrowUp, color: 'peach' },
   { key: 'lowest', label: 'Lowest', Icon: ArrowDown, color: 'blue' },
-  { key: 'count', label: 'Readings', Icon: Droplet, color: 'purple' },
+  { key: 'count', label: 'Readings', Icon: Droplets, color: 'purple' },
 ];
 
 export function Dashboard({ session, onLogout }) {
@@ -79,9 +79,9 @@ export function Dashboard({ session, onLogout }) {
     </aside>
     <main className="workspace">
       <div className="workspace-inner">
-        <header className="page-header">
+        <header className={page === 'overview' ? 'page-header overview-hero' : 'page-header'}>
           <div><h1>{page === 'overview' ? 'Glucose overview' : 'Reading history'}</h1>
-            <p>{page === 'overview' ? 'Track your readings and see how they change over time.' : 'Review and manage your saved glucose readings.'}</p></div>
+            <p>{page === 'overview' ? 'Log your readings and review your glucose patterns.' : 'Review and manage your saved glucose readings.'}</p></div>
           <button className="primary" onClick={() => { setNotice(''); setDialog({}); }}><Plus size={18} /> Add reading</button>
         </header>
         {notice && <p className="notice" role="status">{notice}</p>}
@@ -108,8 +108,8 @@ export function Dashboard({ session, onLogout }) {
             </div>
             {report && <>
               <div className="metrics">
-                {METRICS.map(({ key, label, Icon, color }) => <div className="metric" key={key}>
-                  <span className={`metric-icon ${color}`}><Icon size={18} /></span>
+                {METRICS.map(({ key, label, Icon, color }) => <div className={`metric ${color}`} key={key}>
+                  <span className="metric-icon"><Icon size={19} /></span>
                   <p>{label}</p>
                   <div className="metric-value">{key === 'average' ? report.average?.toFixed(1) ?? '—' : report[key] ?? '—'}
                     {key !== 'count' && <span>mg/dl</span>}
@@ -119,25 +119,28 @@ export function Dashboard({ session, onLogout }) {
               {report.count === 0 && <p className="empty" role="status">No readings for this period yet.</p>}
             </>}
           </section>
-          {daily && <section className="log-panel" aria-labelledby="daily-heading">
-            <div className="section-heading log-heading">
-              <div><h2 id="daily-heading">Daily log</h2><p>{displayDate(date)}</p></div>
-              <div className="progress"><span>{daily.count} of 4 logged</span><div aria-hidden="true">{SLOTS.map(({ id }) => <i className={id <= daily.count ? 'filled' : ''} key={id} />)}</div></div>
-            </div>
-            <ul className="slot-list">
-              {SLOTS.map(({ id, label }, index) => {
-                const reading = daily.readings.find((item) => item.slot === id);
-                const SlotIcon = SLOT_ICONS[index];
-                return <li className="slot-row" key={id}>
-                  <span className="slot-icon"><SlotIcon size={19} /></span>
-                  <div className="slot-name"><strong>{label}</strong>{!reading && <span>No reading</span>}</div>
-                  {reading ? <><strong className="slot-value">{reading.value} <span>mg/dl</span></strong>
-                    <button className="icon-button" aria-label={`Edit ${label} reading`} onClick={() => setDialog({ entry: reading })}><Pencil size={16} /></button></>
-                    : <button className="secondary slot-add" aria-label={`Add ${label} reading`} onClick={() => setDialog({ slot: id })}><Plus size={16} /> Add</button>}
-                </li>;
-              })}
-            </ul>
-          </section>}
+          {daily && <div className="daily-layout">
+            <section className="log-panel" aria-labelledby="daily-heading">
+              <div className="section-heading log-heading">
+                <div><h2 id="daily-heading">Daily log</h2><p>{displayDate(date)}</p></div>
+                <div className="progress"><span>{daily.count} of 4 logged</span><div aria-hidden="true">{SLOTS.map(({ id }) => <i className={id <= daily.count ? 'filled' : ''} key={id} />)}</div></div>
+              </div>
+              <ul className="slot-list">
+                {SLOTS.map(({ id, label }, index) => {
+                  const reading = daily.readings.find((item) => item.slot === id);
+                  const SlotIcon = SLOT_ICONS[index];
+                  return <li className="slot-row" key={id}>
+                    <span className="slot-icon"><SlotIcon size={19} /></span>
+                    <div className="slot-name"><strong>{label}</strong>{!reading && <span>No reading</span>}</div>
+                    {reading ? <><strong className="slot-value">{reading.value} <span>mg/dl</span></strong>
+                      <button className="icon-button" aria-label={`Edit ${label} reading`} onClick={() => setDialog({ entry: reading })}><Pencil size={16} /></button></>
+                      : <button className="secondary slot-add" aria-label={`Add ${label} reading`} onClick={() => setDialog({ slot: id })}><Plus size={16} /> Add</button>}
+                  </li>;
+                })}
+              </ul>
+            </section>
+            <DailyChart readings={daily.readings} />
+          </div>}
         </>}
         {page === 'history' && response?.data && <section className="log-panel history" aria-label="Saved readings">
           {response.data.readings.length === 0 ? <p className="empty"><Clock3 size={19} /> Your saved readings will appear here.</p> :
@@ -155,4 +158,31 @@ export function Dashboard({ session, onLogout }) {
     </main>
     {dialog && <ReadingDialog {...dialog} date={page === 'overview' ? date : today} today={today} onClose={() => setDialog(null)} onSaved={saved} onExpired={onLogout} />}
   </div>;
+}
+
+const CHART_LABELS = ['Fasting', 'Breakfast', 'Lunch', 'Dinner'];
+
+function DailyChart({ readings }) {
+  const maximum = Math.max(0, ...readings.map(({ value }) => value));
+  const step = Math.max(50, Math.ceil(maximum / 150) * 50);
+  const ticks = [3 * step, 2 * step, step, 0];
+
+  return <section className="chart-panel" aria-labelledby="chart-heading">
+    <div className="section-heading chart-heading">
+      <div><h2 id="chart-heading">Glucose by slot</h2><p>mg/dl</p></div>
+      <span className="chart-icon" aria-hidden="true"><Activity size={19} /></span>
+    </div>
+    {readings.length === 0 ? <p className="chart-empty">Add a reading to see it here.</p> :
+      <div className="chart" aria-hidden="true">
+        <div className="chart-axis">{ticks.map((tick) => <span key={tick}>{tick}</span>)}</div>
+        <div className="chart-grid" />
+        {SLOTS.map(({ id }, index) => {
+          const reading = readings.find(({ slot }) => slot === id);
+          return <div className="chart-column" key={id}>
+            {reading && <div className="chart-bar" style={{ height: `${reading.value / ticks[0] * 100}%` }}><span>{reading.value}</span></div>}
+            <span className="chart-label">{CHART_LABELS[index]}</span>
+          </div>;
+        })}
+      </div>}
+  </section>;
 }
